@@ -14,7 +14,7 @@ object cuiSpecialTribs {
 			.get(cuiSTURL + "/")
 			.headers(Headers.cuiSTHeader)
 			.check(substring("Submit a Criminal Injuries Compensation")))
-	
+
 		.pause(Environment.constantthinkTime)
 
 		.group("CUI_ST_020_SignInPage") {

@@ -61,6 +61,8 @@ class WASimulation extends Simulation  {
   val waTargetPerHour: Double = 1970
   val bailsTargetPerHour: Double = 120 //120
 	val pcsTargetPerHour: Double = 130 //100
+	val probateTargetPerHour: Double = 245 //245
+	val frConsentedTargetPerHour: Double = 80 //80
 
   val rampUpDurationMins = 5
 	val rampDownDurationMins = 5
@@ -115,6 +117,8 @@ class WASimulation extends Simulation  {
   val BailsScenario = buildScenario(CcdCaseTypes.IA_Bail, bails.CreateTaskBails.execute, bails.ActionTaskBails.execute)
   val WAScenario = buildScenario(CcdCaseTypes.WA_WaCaseType, wa.CreateTaskWA.execute, wa.ActionTaskWA.execute)
 	val PCSScenario = buildScenario(CcdCaseTypes.PCS_PCS, pcs.CreateTaskPCS.execute, pcs.ActionTaskPCS.execute)
+	val ProbateScenario = buildScenario(CcdCaseTypes.PROBATE_GrantOfRepresentation, probate.CreateTaskProbate.execute, probate.ActionTaskProbate.execute)
+	val FRConsentedScenario = buildScenario(CcdCaseTypes.DIVORCE_FinancialRemedyMVP2, fr.CreateTaskFRConsented.execute, fr.ActionTaskFRConsented.execute)
 
   //Debugging/Data Gen journeys - NOT USED FOR PERF TESTING!
   /*
@@ -161,27 +165,27 @@ class WASimulation extends Simulation  {
     }
   }
 
-  //defines the test assertions, based on the test type
-  def assertions(simulationType: String): Seq[Assertion] = {
-    simulationType match {
-      case "perftest" | "pipeline" =>
-        if (debugMode == "off") {
-          Seq(global.successfulRequests.percent.gte(95),
-            details("XUI_RequestRespondentEvidence_Submit").successfulRequests.percent.gte(80),
-            details("XUI_AddCaseNumber_Submit").successfulRequests.percent.gte(80),
-            details("XUI_JudicialSDO_Submit_Request").successfulRequests.percent.gte(80),
-            details("XUI_ReplyToMessage_Submit").successfulRequests.percent.gte(80),
-            details("XUI_SubmitAcceptance").successfulRequests.percent.gte(80),
+	//defines the test assertions, based on the test type
+	def assertions(simulationType: String): Seq[Assertion] = {
+		simulationType match {
+			case "perftest" | "pipeline" =>
+				if (debugMode == "off") {
+					Seq(global.successfulRequests.percent.gte(95),
+						details("XUI_RequestRespondentEvidence_Submit").successfulRequests.percent.gte(80),
+						details("XUI_AddCaseNumber_Submit").successfulRequests.percent.gte(80),
+						details("XUI_JudicialSDO_Submit_Request").successfulRequests.percent.gte(80),
+						details("XUI_ReplyToMessage_Submit").successfulRequests.percent.gte(80),
+						details("XUI_SubmitAcceptance").successfulRequests.percent.gte(80),
 						details("XUI_PCS_CreateNewHearing_CompleteTask").successfulRequests.percent.gte(80))
-        }
-        else {
+				}
+				else {
 					Seq(global.successfulRequests.percent.is(100))
 				}
 
-      case _ =>
-        Seq()
-    }
-  }
+			case _ =>
+				Seq()
+		}
+	}
 
   setUp(
     STScenario.inject(simulationProfile(testType, stTargetPerHour, numberOfPipelineUsers)).pauses(pauseOption),
@@ -191,9 +195,11 @@ class WASimulation extends Simulation  {
     CivilScenario.inject(simulationProfile(testType, civilCompleteTargetPerHour, numberOfPipelineUsers)).pauses(pauseOption),
     PRLScenario.inject(simulationProfile(testType, prlTargetPerHour, numberOfPipelineUsers)).pauses(pauseOption),
     BailsScenario.inject(simulationProfile(testType, bailsTargetPerHour, numberOfPipelineUsers)).pauses(pauseOption),
-	PCSScenario.inject(simulationProfile(testType, pcsTargetPerHour, numberOfPipelineUsers)).pauses(pauseOption),
-//   WAScenario.inject(simulationProfile(testType, waTargetPerHour, numberOfPipelineUsers)).pauses(pauseOption), // Only used for specific WA/TM ticket testing
-//    SSCSScenario.inject(simulationProfile(testType, sscsTargetPerHour, numberOfPipelineUsers)).pauses(pauseOption), //Not onboarded so currently disabled - 4th August 2025
+		PCSScenario.inject(simulationProfile(testType, pcsTargetPerHour, numberOfPipelineUsers)).pauses(pauseOption),
+		ProbateScenario.inject(simulationProfile(testType, probateTargetPerHour, numberOfPipelineUsers)).pauses(pauseOption),
+		FRConsentedScenario.inject(simulationProfile(testType, frConsentedTargetPerHour, numberOfPipelineUsers)).pauses(pauseOption),
+//		WAScenario.inject(simulationProfile(testType, waTargetPerHour, numberOfPipelineUsers)).pauses(pauseOption), // Only used for specific WA/TM ticket testing
+//		SSCSScenario.inject(simulationProfile(testType, sscsTargetPerHour, numberOfPipelineUsers)).pauses(pauseOption), //Not onboarded so currently disabled - 4th August 2025
 
     //Not used for testing
     // getTaskFromCamunda.inject(rampUsers(1) during (1 minute))
