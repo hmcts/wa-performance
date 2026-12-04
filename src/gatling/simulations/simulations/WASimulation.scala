@@ -108,6 +108,15 @@ class WASimulation extends Simulation  {
       }
     }
 
+	def buildScenario2(caseType: CcdCaseType, createTask: ChainBuilder, completeTask: ChainBuilder): ScenarioBuilder = {
+		scenario(s"${caseType.name} - Probate TM Search Case ID")
+			.exitBlockOnFail {
+				exec(_.set("env", env).set("caseType", caseType.caseTypeId))
+				.exec(createTask)
+				.exec(completeTask)
+			}
+	}
+
   val IACScenario = buildScenario(CcdCaseTypes.IA_Asylum, iac.CreateTaskIAC.execute, iac.ActionTaskIAC.execute)
   val PRLScenario = buildScenario(CcdCaseTypes.PRIVATELAW_PRLAPPS, prl.CreateTaskPRL.execute, prl.ActionTaskPRL.execute)
   val ETScenario = buildScenario(CcdCaseTypes.EMPLOYMENT_EnglandWales, et.CreateTaskET.execute, et.ActionTaskET.execute)
@@ -120,7 +129,7 @@ class WASimulation extends Simulation  {
 	val PCSScenario = buildScenario(CcdCaseTypes.PCS_PCS, pcs.CreateTaskPCS.execute, pcs.ActionTaskPCS.execute)
 	val ProbateScenario = buildScenario(CcdCaseTypes.PROBATE_GrantOfRepresentation, probate.CreateTaskProbate.execute, probate.ActionTaskProbate.execute)
 	val FRConsentedScenario = buildScenario(CcdCaseTypes.DIVORCE_FinancialRemedyMVP2, fr.CreateTaskFRConsented.execute, fr.ActionTaskFRConsented.execute)
-	val TMSearchCaseId = buildScenario(CcdCaseTypes.PROBATE_GrantOfRepresentation, probate.CreateTaskProbate.execute, probate.ActionTaskProbate.HandleSupplementaryEvidence)
+	val TMSearchCaseId = buildScenario2(CcdCaseTypes.PROBATE_GrantOfRepresentation, probate.CreateTaskProbate.execute, probate.ActionTaskProbate.HandleSupplementaryEvidence)
 
   //Debugging/Data Gen journeys - NOT USED FOR PERF TESTING!
   /*
