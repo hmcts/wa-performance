@@ -63,12 +63,13 @@ class WASimulation extends Simulation  {
 	val pcsTargetPerHour: Double = 130 //100
 	val probateTargetPerHour: Double = 245 //245
 	val frConsentedTargetPerHour: Double = 80 //80
+	val tmSearchTargetPerHour: Double = 80
 
   val rampUpDurationMins = 5
 	val rampDownDurationMins = 5
 	val testDurationMins = 60 //60
 
-	val numberOfPipelineUsers = 1 //5
+	val numberOfPipelineUsers = 5 //5
 	val pipelinePausesMillis: Long = 3000 //3 seconds
 
 	//Determine the pause pattern to use:
@@ -119,6 +120,7 @@ class WASimulation extends Simulation  {
 	val PCSScenario = buildScenario(CcdCaseTypes.PCS_PCS, pcs.CreateTaskPCS.execute, pcs.ActionTaskPCS.execute)
 	val ProbateScenario = buildScenario(CcdCaseTypes.PROBATE_GrantOfRepresentation, probate.CreateTaskProbate.execute, probate.ActionTaskProbate.execute)
 	val FRConsentedScenario = buildScenario(CcdCaseTypes.DIVORCE_FinancialRemedyMVP2, fr.CreateTaskFRConsented.execute, fr.ActionTaskFRConsented.execute)
+	val TMSearchCaseId = buildScenario(CcdCaseTypes.PROBATE_GrantOfRepresentation, probate.CreateTaskProbate.execute, probate.ActionTaskProbate.HandleSupplementaryEvidence)
 
   //Debugging/Data Gen journeys - NOT USED FOR PERF TESTING!
   /*
@@ -176,7 +178,10 @@ class WASimulation extends Simulation  {
 						details("XUI_JudicialSDO_Submit_Request").successfulRequests.percent.gte(80),
 						details("XUI_ReplyToMessage_Submit").successfulRequests.percent.gte(80),
 						details("XUI_SubmitAcceptance").successfulRequests.percent.gte(80),
-						details("XUI_PCS_CreateNewHearing_CompleteTask").successfulRequests.percent.gte(80))
+						details("XUI_PCS_CreateNewHearing_CompleteTask").successfulRequests.percent.gte(80),
+						details("XUI_Probate_EscalateToRegistrar_Submit").successfulRequests.percent.gte(80),
+						details("XUI_FRConsented_AttachScannedDocument_Submit").successfulRequests.percent.gte(80)
+					)
 				}
 				else {
 					Seq(global.successfulRequests.percent.is(100))
@@ -198,6 +203,8 @@ class WASimulation extends Simulation  {
 		PCSScenario.inject(simulationProfile(testType, pcsTargetPerHour, numberOfPipelineUsers)).pauses(pauseOption),
 		ProbateScenario.inject(simulationProfile(testType, probateTargetPerHour, numberOfPipelineUsers)).pauses(pauseOption),
 		FRConsentedScenario.inject(simulationProfile(testType, frConsentedTargetPerHour, numberOfPipelineUsers)).pauses(pauseOption),
+
+		TMSearchCaseId.inject(simulationProfile(testType, tmSearchTargetPerHour, numberOfPipelineUsers)).pauses(pauseOption),
 //		WAScenario.inject(simulationProfile(testType, waTargetPerHour, numberOfPipelineUsers)).pauses(pauseOption), // Only used for specific WA/TM ticket testing
 //		SSCSScenario.inject(simulationProfile(testType, sscsTargetPerHour, numberOfPipelineUsers)).pauses(pauseOption), //Not onboarded so currently disabled - 4th August 2025
 

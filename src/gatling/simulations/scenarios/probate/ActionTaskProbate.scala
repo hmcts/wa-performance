@@ -1,5 +1,6 @@
 package scenarios.probate
 
+import ccd._
 import io.gatling.core.Predef._
 import scenarios.common.wa._
 import scenarios.common.xui._
@@ -15,7 +16,7 @@ object ActionTaskProbate {
 	val randomFeeder = Iterator.continually(Map("cancel-percentage" -> Random.nextInt(100)))
 	val debugMode = System.getProperty("debug", "off")
 
-	val execute =
+	val execute = {
 
 		feed(feedProbateUserData)
 		.exec(XuiHelper.Homepage)
@@ -32,5 +33,16 @@ object ActionTaskProbate {
 			exec(CancelTask.execute)
 		}
 		.exec(XuiHelper.Logout)
+	}
+
+	val HandleSupplementaryEvidence = {
+
+		repeat(10) {
+			exec(CcdHelper.addCaseEvent("#{email}", "#{password}", CcdCaseTypes.PROBATE_GrantOfRepresentation, "#{caseId}", "handleEvidence", "probateBodies/ProbateHandleEvidence.json"))
+			.pause(20)
+		}
+	}
+
+
 
 }
